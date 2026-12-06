@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор стоимости Камин</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@700&family=Golos+Text:wght@400;500;600&display=swap">
+<style>
+/* ──────────────────────────────────────────────────────────────
+   Калькулятор Камин v3. Все стили под префиксом .kc — безопасно
+   вставлять в любую страницу. Цвета — со слайда «Стоимость».
+   ────────────────────────────────────────────────────────────── */
+.kc{
+  --kc-bg:#f4f3ee; --kc-card:#ffffff; --kc-ink:#1b1b1a; --kc-ink-2:#4e4e4a; --kc-ink-3:#8c8b85;
+  --kc-line:#e6e4dc; --kc-green:#6ea43b; --kc-blue:#4a6de0; --kc-dark:#2a2a28; --kc-yellow:#f3e600;
+  --kc-good:#2e7d4f; --kc-good-bg:#e9f5ec; --kc-warn:#9a5b00; --kc-warn-bg:#fff2d9; --kc-bad:#a33a2a; --kc-bad-bg:#fbe9e5;
+  --kc-serif:'PT Serif', Georgia, 'Times New Roman', serif;
+  --kc-sans:'Golos Text', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  font-family:var(--kc-sans); color:var(--kc-ink); background:var(--kc-bg);
+  line-height:1.5; -webkit-font-smoothing:antialiased; box-sizing:border-box;
+  padding:48px 24px 40px; font-variant-numeric:tabular-nums;
+}
+.kc *,.kc *::before,.kc *::after{box-sizing:inherit;}
+.kc [hidden]{display:none !important;}
+.kc-wrap{max-width:1160px; margin:0 auto;}
+.kc-top{display:flex; justify-content:space-between; align-items:flex-start; gap:20px; flex-wrap:wrap;}
+
+.kc-eyebrow{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--kc-ink-3); font-weight:500;}
+.kc-h1{font-family:var(--kc-serif); font-weight:700; font-size:clamp(30px,4.2vw,46px); line-height:1.08; margin:14px 0 10px; letter-spacing:-0.01em;}
+.kc-sub{display:inline-block; background:var(--kc-dark); color:var(--kc-yellow); font-size:clamp(20px,2.6vw,30px); padding:4px 14px 6px; line-height:1.2;}
+.kc-lead{margin:18px 0 0; color:var(--kc-ink-2); max-width:66ch; font-size:16px;}
+
+/* выбор тарифа */
+.kc-tariffs{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:28px; max-width:760px;}
+@media (max-width:620px){ .kc-tariffs{grid-template-columns:1fr;} }
+.kc-tariff{position:relative; display:block; background:#fff; border:2px solid var(--kc-line); border-radius:20px; padding:16px 18px; cursor:pointer;}
+.kc-tariff input{position:absolute; opacity:0; pointer-events:none;}
+.kc-tariff b{display:block; font-size:17px;}
+.kc-tariff span{display:block; font-size:13px; color:var(--kc-ink-3); margin-top:2px;}
+.kc-tariff em{position:absolute; top:14px; right:16px; font-style:normal; font-size:13px; font-weight:600; color:var(--kc-ink-2);}
+.kc-tariff:has(input:checked){border-color:var(--kc-dark); box-shadow:0 0 0 1px var(--kc-dark);}
+.kc-tariff:has(input:focus-visible){box-shadow:0 0 0 3px rgba(74,109,224,.35);}
+
+.kc-grid{display:grid; grid-template-columns:1fr 400px; gap:22px; margin-top:20px; align-items:start;}
+.kc-grid > *{min-width:0;}
+@media (max-width:920px){ .kc-grid{grid-template-columns:1fr;} }
+.kc-card{background:var(--kc-card); border-radius:28px; padding:28px; position:relative; margin-top:30px;}
+.kc-card:first-child{margin-top:16px;}
+.kc-pill{display:inline-block; font-size:14px; font-weight:500; color:#fff; padding:8px 18px; border-radius:999px; margin:-44px 0 14px -6px; position:relative;}
+.kc-pill.green{background:var(--kc-green);} .kc-pill.blue{background:var(--kc-blue);} .kc-pill.dark{background:var(--kc-dark);} .kc-pill.gold{background:#b9891f;}
+
+.kc-row{display:grid; grid-template-columns:1fr auto; gap:12px 20px; align-items:center; padding:16px 0; border-top:1px solid var(--kc-line);}
+.kc-row:first-of-type{border-top:none; padding-top:4px;}
+.kc-label{font-size:16px; font-weight:500;}
+.kc-hint{font-size:13px; color:var(--kc-ink-3); margin-top:2px;}
+.kc-val{font-size:15px; font-weight:600; white-space:nowrap; text-align:right;}
+.kc-val small{font-weight:400; color:var(--kc-ink-3); font-size:13px;}
+.kc-range{grid-column:1 / -1; display:flex; align-items:center; gap:14px;}
+.kc-range input[type=range]{flex:1; -webkit-appearance:none; appearance:none; height:6px; background:var(--kc-line); border-radius:999px; outline:none; cursor:pointer;}
+.kc-range input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:24px; height:24px; border-radius:50%; background:var(--kc-dark); border:3px solid #fff; box-shadow:0 1px 6px rgba(0,0,0,.25); cursor:pointer;}
+.kc-range input[type=range]::-moz-range-thumb{width:18px; height:18px; border-radius:50%; background:var(--kc-dark); border:3px solid #fff; box-shadow:0 1px 6px rgba(0,0,0,.25); cursor:pointer;}
+.kc-range input[type=range]:focus-visible{box-shadow:0 0 0 3px rgba(74,109,224,.35);}
+.kc-num{width:80px; padding:9px 10px; font:inherit; font-size:15px; font-weight:600; text-align:center; border:1px solid var(--kc-line); border-radius:12px; background:#fff; color:var(--kc-ink);}
+.kc-num:focus{outline:none; border-color:var(--kc-blue);}
+
+/* шкала ступеней */
+.kc-ladder{display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;}
+.kc-step{background:var(--kc-bg); border-radius:12px; padding:7px 10px; font-size:12px; color:var(--kc-ink-3); line-height:1.3; min-width:76px;}
+.kc-step b{display:block; font-size:14px; color:var(--kc-ink-2);}
+.kc-step.done{background:#e9e7df; color:var(--kc-ink-2);} .kc-step.done b{color:var(--kc-ink);}
+.kc-step.cur{background:var(--kc-dark); color:rgba(255,255,255,.7);} .kc-step.cur b{color:var(--kc-yellow);}
+
+.kc-switch{position:relative; width:52px; height:30px; flex-shrink:0; display:inline-block;}
+.kc-switch input{opacity:0; width:0; height:0; position:absolute;}
+.kc-switch span{position:absolute; inset:0; background:var(--kc-line); border-radius:999px; transition:background .18s; cursor:pointer;}
+.kc-switch span::after{content:''; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.25); transition:transform .18s;}
+.kc-switch input:checked + span{background:var(--kc-green);}
+.kc-switch input:checked + span::after{transform:translateX(22px);}
+.kc-switch input:focus-visible + span{box-shadow:0 0 0 3px rgba(74,109,224,.35);}
+.kc-switch.sm{width:40px; height:24px;} .kc-switch.sm span::after{width:18px; height:18px;} .kc-switch.sm input:checked + span::after{transform:translateX(16px);}
+.kc-toggle-row{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 0; border-top:1px solid var(--kc-line);}
+.kc-toggle-row .kc-price{font-size:15px; font-weight:600; white-space:nowrap; margin-right:14px;}
+.kc-toggle-right{display:flex; align-items:center; gap:14px;}
+@media (prefers-reduced-motion: reduce){ .kc *{transition:none !important;} }
+
+/* итог */
+.kc-summary{background:var(--kc-dark); color:#fff; border-radius:28px; padding:28px; position:sticky; top:20px;}
+.kc-summary .kc-eyebrow{color:rgba(255,255,255,.5);}
+.kc-total{font-family:var(--kc-serif); font-size:clamp(38px,4.5vw,52px); font-weight:700; line-height:1; margin:10px 0 2px; color:var(--kc-yellow); letter-spacing:-0.01em;}
+.kc-total small{font-family:var(--kc-sans); font-size:16px; font-weight:500; color:rgba(255,255,255,.65); margin-left:6px;}
+.kc-per{font-size:14px; color:rgba(255,255,255,.65); margin-bottom:18px;}
+.kc-lines{border-top:1px solid rgba(255,255,255,.14); margin-top:6px;}
+.kc-line{display:flex; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid rgba(255,255,255,.1); font-size:14px;}
+.kc-line .l{color:rgba(255,255,255,.78);} .kc-line .l small{display:block; color:rgba(255,255,255,.45); font-size:12px;}
+.kc-line .v{font-weight:600; white-space:nowrap;}
+.kc-note{margin-top:14px; font-size:13px; line-height:1.5; padding:12px 14px; border-radius:14px; background:rgba(243,230,0,.1); color:#f6ef8a;}
+.kc-note.good{background:rgba(110,164,59,.18); color:#cfe9b5;}
+.kc-note.info{background:rgba(255,255,255,.08); color:rgba(255,255,255,.75);}
+.kc-cta{display:block; width:100%; margin-top:18px; padding:16px; border-radius:16px; border:none; background:var(--kc-yellow); color:var(--kc-dark); font:inherit; font-size:16px; font-weight:600; text-align:center; text-decoration:none; cursor:pointer;}
+.kc-cta:hover{filter:brightness(.96);}
+.kc-foot{margin-top:26px; font-size:12.5px; color:var(--kc-ink-3); max-width:86ch; line-height:1.55;}
+
+/* доход хоста */
+.kc-income{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;}
+.kc-stat{background:var(--kc-bg); border-radius:16px; padding:14px 16px;}
+.kc-stat b{display:block; font-size:22px; font-weight:600; margin-top:2px;}
+.kc-stat span{font-size:13px; color:var(--kc-ink-3);}
+.kc-stat.good{background:var(--kc-good-bg);} .kc-stat.good b{color:var(--kc-good);}
+.kc-infobox{background:var(--kc-bg); border-radius:16px; padding:14px 16px; font-size:14px; color:var(--kc-ink-2);}
+
+
+@media (max-width:560px){
+  .kc{padding:32px 16px 28px;}
+  .kc-card{padding:22px 18px; border-radius:22px;}
+  .kc-row{grid-template-columns:1fr;}
+  .kc-val{text-align:left;}
+  .kc-toggle-row{flex-wrap:wrap;}
+  .kc-toggle-row > div:first-child{flex:1 1 100%;}
+  .kc-toggle-right{width:100%; justify-content:space-between;}
+  .kc-income{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="kc" id="kamin-calc">
+  <div class="kc-wrap">
+
+    <div class="kc-top">
+      <div>
+        <div class="kc-eyebrow">Стоимость</div>
+        <h1 class="kc-h1">Сколько стоит Камин</h1>
+        <div class="kc-sub">для ваших объектов</div>
+      </div>
+    </div>
+    <p class="kc-lead">Два тарифа: «Всё включено» — полный гостевой сервис по единой цене за объект, и «Витрина» — для тех, кто уже работает на Автопилоте RealtyCalendar и хочет добавить гостям партнёрские услуги города.</p>
+
+    <div class="kc-tariffs" role="radiogroup" aria-label="Тариф">
+      <label class="kc-tariff"><input type="radio" name="kc-tariff" value="allin" checked><b>Всё включено</b><span>Заселение, Boarding Pass, допуслуги хоста, оплата в приложении, партнёрская витрина, чаевые, отзывы</span><em id="kc-t-allin-price"></em></label>
+      <label class="kc-tariff"><input type="radio" name="kc-tariff" value="vitrina"><b>Витрина</b><span>Только партнёрские услуги города — поверх Автопилота RealtyCalendar</span><em id="kc-t-vit-price"></em></label>
+    </div>
+
+    <div class="kc-grid">
+      <div>
+
+        <section class="kc-card" aria-labelledby="kc-base-title">
+          <span class="kc-pill green" id="kc-base-title">Основная система</span>
+          <div class="kc-row">
+            <div><div class="kc-label">Количество объектов в вашем портфеле</div><div class="kc-hint" id="kc-base-hint"></div></div>
+            <div class="kc-val" id="kc-base-val"></div>
+            <div class="kc-range">
+              <input type="range" id="kc-objects" min="0" max="1000" step="1" value="333" aria-label="Количество объектов в портфеле УК (до 1 000)">
+              <input type="number" class="kc-num" id="kc-objects-num" min="1" max="1000" value="10" aria-label="Количество объектов, число">
+            </div>
+          </div>
+          <div id="kc-ladder-wrap">
+            <div class="kc-hint" id="kc-ladder-title"></div>
+            <div class="kc-ladder" id="kc-ladder"></div>
+          </div>
+        </section>
+
+        <section class="kc-card" aria-labelledby="kc-addons-title">
+          <span class="kc-pill blue" id="kc-addons-title">Дополнительные инструменты</span>
+          <div class="kc-row">
+            <div><div class="kc-label">TV-приложение</div><div class="kc-hint">На объектах со Smart TV. Сколько объектов подключить?</div></div>
+            <div class="kc-val"><span id="kc-tv-count">0</span> <small>× <span id="kc-tv-price"></span> ₽</small></div>
+            <div class="kc-range"><input type="range" id="kc-tv" min="0" max="10" value="0" aria-label="Объектов с TV-приложением"><input type="number" class="kc-num" id="kc-tv-num" min="0" max="10" value="0"></div>
+          </div>
+          <div class="kc-row">
+            <div><div class="kc-label">NFC-модуль</div><div class="kc-hint">Вход гостя касанием телефона вместо QR. Сколько объектов?</div></div>
+            <div class="kc-val"><span id="kc-nfc-count">0</span> <small>× <span id="kc-nfc-price"></span> ₽</small></div>
+            <div class="kc-range"><input type="range" id="kc-nfc" min="0" max="10" value="0" aria-label="Объектов с NFC-модулем"><input type="number" class="kc-num" id="kc-nfc-num" min="0" max="10" value="0"></div>
+          </div>
+          <div class="kc-toggle-row" id="kc-comm-row">
+            <div><div class="kc-label">Повышенная доля от продаж</div><div class="kc-hint" id="kc-comm-hint"></div></div>
+            <div class="kc-toggle-right"><span class="kc-price" id="kc-comm-price"></span><label class="kc-switch"><input type="checkbox" id="kc-comm"><span></span></label></div>
+          </div>
+          <div class="kc-toggle-row">
+            <div><div class="kc-label">Выделенная поддержка</div><div class="kc-hint">Персональный менеджер и приоритетная линия</div></div>
+            <div class="kc-toggle-right"><span class="kc-price" id="kc-support-price"></span><label class="kc-switch"><input type="checkbox" id="kc-support"><span></span></label></div>
+          </div>
+        </section>
+
+        <section class="kc-card" aria-labelledby="kc-pay-title">
+          <span class="kc-pill dark" id="kc-pay-title">Оплата</span>
+          <div class="kc-toggle-row" style="border-top:none; padding-top:4px;">
+            <div><div class="kc-label">Оплата за год вперёд</div><div class="kc-hint" id="kc-annual-hint"></div></div>
+            <label class="kc-switch"><input type="checkbox" id="kc-annual"><span></span></label>
+          </div>
+        </section>
+
+        <section class="kc-card" aria-labelledby="kc-income-title">
+          <span class="kc-pill green" id="kc-income-title">Сколько вы заработаете в месяц</span>
+          <div id="kc-income-allin">
+            <div class="kc-row">
+              <div><div class="kc-label">Ваши допуслуги гостям в месяц, на один объект</div><div class="kc-hint">Ранний заезд, поздний выезд, уборка, хранение багажа — всё, что гость покупает у вас через Камин</div></div>
+              <div class="kc-val" id="kc-gmv-val"></div>
+              <div class="kc-range"><input type="range" id="kc-gmv" min="0" max="10000" step="50" value="1650" aria-label="Допуслуги хоста на объект в месяц"></div>
+            </div>
+            <div class="kc-income">
+              <div class="kc-stat"><span>Оборот ваших допуслуг по портфелю, в месяц</span><b id="kc-gmv-total"></b></div>
+              <div class="kc-stat"><span>Комиссия Камин (<span id="kc-comm-rate"></span>%), в месяц</span><b id="kc-comm-amount"></b></div>
+              <div class="kc-stat good"><span>Остаётся вам, в месяц</span><b id="kc-host-net"></b></div>
+              <div class="kc-stat" id="kc-balance-stat"><span>Чистый результат в месяц: допуслуги минус подписка</span><b id="kc-balance"></b></div>
+            </div>
+          </div>
+          <div class="kc-infobox" id="kc-income-vit" hidden>На «Витрине» ваши допуслуги продолжает продавать Автопилот. Камин добавляет гостям партнёрские услуги города — экскурсии, трансферы, прокат, аэропорт — без нагрузки на вашу команду.</div>
+        </section>
+
+      </div>
+
+      <aside class="kc-summary" aria-live="polite">
+        <div class="kc-eyebrow" id="kc-sum-title">Ваша подписка</div>
+        <div class="kc-total"><span id="kc-total"></span><small>₽ / мес</small></div>
+        <div class="kc-per" id="kc-per"></div>
+        <div class="kc-lines">
+          <div class="kc-line"><span class="l" id="kc-l-base-name">Основная система<small id="kc-l-base-sub"></small></span><span class="v" id="kc-l-base"></span></div>
+          <div class="kc-line" id="kc-l-tv-row"><span class="l">TV-приложение<small id="kc-l-tv-sub"></small></span><span class="v" id="kc-l-tv"></span></div>
+          <div class="kc-line" id="kc-l-nfc-row"><span class="l">NFC-модуль<small id="kc-l-nfc-sub"></small></span><span class="v" id="kc-l-nfc"></span></div>
+          <div class="kc-line" id="kc-l-comm-row"><span class="l">Повышенная доля от продаж</span><span class="v" id="kc-l-comm"></span></div>
+          <div class="kc-line" id="kc-l-sup-row"><span class="l">Выделенная поддержка</span><span class="v" id="kc-l-sup"></span></div>
+          <div class="kc-line" id="kc-l-ann-row"><span class="l">Скидка за оплату за год</span><span class="v" id="kc-l-ann"></span></div>
+        </div>
+        <div class="kc-note good" id="kc-n-save" hidden></div>
+        <div class="kc-note" id="kc-n-indiv" hidden></div>
+        <div class="kc-note info" id="kc-n-annual" hidden></div>
+        <a class="kc-cta" id="kc-cta" href="#">Подключить Камин</a>
+      </aside>
+    </div>
+
+    <p class="kc-foot">Цены ориентировочные и уточняются при подключении. Комиссия с допуслуг списывается только с фактически оплаченных гостем заказов. Свыше 500 объектов — индивидуальные условия.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  /* ════════════════════════════════════════════════════════════
+     НАСТРОЙКИ — единственное место, которое нужно править
+     ════════════════════════════════════════════════════════════ */
+  var CONFIG = {
+    ctaUrl: '#',                 // ссылка кнопки «Подключить Камин»
+
+    allInPrice: 300,             // «Всё включено»: единая цена за объект в месяц
+    // (запасной вариант) накопительная шкала — сейчас не используется
+    matrix: [
+      {to:5,   rate:599}, {to:10,  rate:499}, {to:20,  rate:399}, {to:40,  rate:299},
+      {to:70,  rate:149}, {to:100, rate:99},  {to:130, rate:89},  {to:160, rate:79},
+      {to:200, rate:69},  {to:250, rate:59},  {to:300, rate:49},  {to:400, rate:39},
+      {to:500, rate:29}
+    ],
+    // «Витрина»: цена за объект и потолок за весь портфель по ступеням
+    vitrina: { perObject:99, capOn:false, caps:[{to:7,cap:2070},{to:11,cap:2670},{to:15,cap:3570},{to:20,cap:4170},{to:30,cap:5070},{to:49,cap:5970},{to:89,cap:7050},{to:149,cap:8340},{to:Infinity,cap:9800}] },
+    addons: {
+      tv:{price:299}, nfc:{price:199}, support:{price:299},
+      commissionPlus:{price:299, rateFrom:10, rateTo:6}   // только «Всё включено»
+    },
+    annualDiscount: 0.15
+  };
+
+  /* ───────── помощники ───────── */
+  var $=function(id){return document.getElementById(id);};
+  var fmt=function(n){return Math.round(n).toLocaleString('ru-RU');};
+  var rub=function(n){return fmt(n)+' ₽';};
+  var pct=function(x){return Math.round(x*100)+'%';};
+  var plural=function(n,a,b,c){var m=n%10,h=n%100;if(m===1&&h!==11)return a;if(m>=2&&m<=4&&(h<10||h>=20))return b;return c;};
+  var objs=function(n){return fmt(n)+' '+plural(n,'объект','объекта','объектов');};
+  var clamp=function(v,a,b){v=parseFloat(v);if(isNaN(v))v=a;return Math.max(a,Math.min(b,v));};
+  var val=function(name){var x=document.querySelector('input[name="'+name+'"]:checked');return x?x.value:null;};
+
+  /* ───────── цены ───────── */
+  function matrixPrice(n){
+    var total=0, prev=0, parts=[];
+    CONFIG.matrix.forEach(function(s){ var k=Math.min(n,s.to)-prev; if(k>0){ total+=k*s.rate; parts.push(k+'×'+s.rate); } prev=s.to; });
+    if(n>prev){ var last=CONFIG.matrix[CONFIG.matrix.length-1].rate; total+=(n-prev)*last; parts.push((n-prev)+'×'+last); }
+    return {total:total, desc:parts.join(' + ')};
+  }
+  function vitrinaPrice(n){
+    var lin=n*CONFIG.vitrina.perObject, cap=Infinity;
+    if(CONFIG.vitrina.capOn) for(var i=0;i<CONFIG.vitrina.caps.length;i++){ if(n<=CONFIG.vitrina.caps[i].to){ cap=CONFIG.vitrina.caps[i].cap; break; } }
+    return {total:Math.min(lin,cap), capHit:cap<lin, lin:lin};
+  }
+
+  /* ───────── элементы ───────── */
+  var el={ objects:$('kc-objects'), objectsNum:$('kc-objects-num'), tv:$('kc-tv'), tvNum:$('kc-tv-num'), nfc:$('kc-nfc'), nfcNum:$('kc-nfc-num'),
+           comm:$('kc-comm'), sup:$('kc-support'), annual:$('kc-annual'), gmv:$('kc-gmv') };
+  $('kc-tv-price').textContent=fmt(CONFIG.addons.tv.price); $('kc-nfc-price').textContent=fmt(CONFIG.addons.nfc.price);
+  $('kc-comm-price').textContent='+'+rub(CONFIG.addons.commissionPlus.price)+' / объект';
+  $('kc-comm-hint').textContent='Комиссия Камин с ваших допуслуг снижается с '+CONFIG.addons.commissionPlus.rateFrom+'% до '+CONFIG.addons.commissionPlus.rateTo+'%';
+  $('kc-support-price').textContent='+'+rub(CONFIG.addons.support.price)+' / объект';
+  $('kc-annual-hint').textContent='Скидка '+pct(CONFIG.annualDiscount)+' на всю подписку';
+  $('kc-t-allin-price').textContent=rub(CONFIG.allInPrice)+' / об.';
+  $('kc-t-vit-price').textContent=rub(CONFIG.vitrina.perObject)+' / об.';
+  $('kc-cta').href=CONFIG.ctaUrl;
+
+  function pair(r,n,cb){ r.addEventListener('input',function(){n.value=r.value;cb();}); n.addEventListener('input',function(){r.value=clamp(n.value,+r.min,+r.max);cb();}); n.addEventListener('blur',function(){n.value=clamp(n.value,+r.min,+r.max);cb();}); }
+  var NMAX=1000;   // портфель одной УК — не более 1 000 объектов
+  function posToN(p){ var n=Math.pow(NMAX,p/1000), s= n>=10000?1000 : n>=1000?100 : n>=100?10 : 1; return Math.max(1,Math.min(NMAX,Math.round(n/s)*s)); }
+  function nToPos(n){ return Math.round(Math.log(Math.max(1,n))/Math.log(NMAX)*1000); }
+  function getN(){ return clamp(Math.round(+el.objectsNum.value||1),1,NMAX); }
+  el.objects.value=nToPos(getN());
+  el.objects.addEventListener('input',function(){ el.objectsNum.value=posToN(+el.objects.value); limitAddons(); recalc(); });
+  el.objectsNum.addEventListener('input',function(){ el.objects.value=nToPos(getN()); limitAddons(); recalc(); });
+  el.objectsNum.addEventListener('blur',function(){ el.objectsNum.value=getN(); el.objects.value=nToPos(getN()); limitAddons(); recalc(); });
+  pair(el.tv,el.tvNum,recalc); pair(el.nfc,el.nfcNum,recalc);
+  [el.comm,el.sup,el.annual,el.gmv].forEach(function(x){x.addEventListener('input',recalc);x.addEventListener('change',recalc);});
+  document.querySelectorAll('input[name="kc-tariff"]').forEach(function(x){x.addEventListener('change',recalc);});
+  function limitAddons(){ var n=getN(); [[el.tv,el.tvNum],[el.nfc,el.nfcNum]].forEach(function(p){ var v=Math.min(clamp(p[1].value,0,100000),n); p[0].max=n; p[1].max=n; p[0].value=v; p[1].value=v; }); }
+
+  /* ───────── расчёт ───────── */
+  function recalc(){
+    var n=getN(), isAll=val('kc-tariff')==='allin';
+    var b = isAll ? {total:n*CONFIG.allInPrice, desc:fmt(n)+' × '+rub(CONFIG.allInPrice)} : vitrinaPrice(n), base=b.total;
+
+    var tvN=+el.tv.value, nfcN=+el.nfc.value;
+    var tv=tvN*CONFIG.addons.tv.price, nfc=nfcN*CONFIG.addons.nfc.price;
+    if(!isAll) el.comm.checked=false;
+    var commOn=isAll && el.comm.checked;
+    var comm=commOn? n*CONFIG.addons.commissionPlus.price : 0;
+    var sup=el.sup.checked? n*CONFIG.addons.support.price : 0;
+    var subtotal=base+tv+nfc+comm+sup;
+    var annDisc=el.annual.checked? subtotal*CONFIG.annualDiscount : 0;
+    var total=subtotal-annDisc;
+
+    $('kc-comm-row').hidden=!isAll;
+    $('kc-income-allin').hidden=!isAll; $('kc-income-vit').hidden=isAll;
+
+    $('kc-base-val').innerHTML=objs(n)+' <small>· в среднем '+rub(base/n)+' за объект</small>';
+    $('kc-base-hint').textContent = isAll
+      ? 'Одна цена за каждый объект — '+rub(CONFIG.allInPrice)+' в месяц.'
+      : (b.capHit ? 'Сработал потолок за портфель: '+rub(base)+' вместо '+rub(b.lin)+'.' : rub(CONFIG.vitrina.perObject)+' за объект в месяц.');
+
+    var lw=$('kc-ladder-wrap'); lw.hidden=true;
+    if(false){
+      $('kc-ladder-title').textContent='Цена за каждый объект на своей ступени:';
+      var prev=0, html='';
+      CONFIG.matrix.forEach(function(s){ var cls= n>s.to?'done': (n>prev? 'cur':''); html+='<div class="kc-step '+cls+'">'+(prev+1)+'–'+s.to+'<b>'+fmt(s.rate)+' ₽</b></div>'; prev=s.to; });
+      $('kc-ladder').innerHTML=html;
+    }
+
+    var rate=commOn? CONFIG.addons.commissionPlus.rateTo : CONFIG.addons.commissionPlus.rateFrom;
+    var gmvPer=+el.gmv.value, gmvH=isAll? gmvPer*n : 0, commH=gmvH*rate/100, hostNet=gmvH-commH, bal=hostNet-total;
+    $('kc-tv-count').textContent=tvN; $('kc-nfc-count').textContent=nfcN;
+    $('kc-gmv-val').textContent=rub(gmvPer)+' / объект'; $('kc-gmv-total').textContent=rub(gmvH);
+    $('kc-comm-rate').textContent=rate; $('kc-comm-amount').textContent=rub(commH); $('kc-host-net').textContent=rub(hostNet);
+    $('kc-balance').textContent=(bal>=0?'+':'−')+rub(Math.abs(bal)); $('kc-balance-stat').className='kc-stat'+(bal>=0?' good':'');
+
+    $('kc-sum-title').textContent='Тариф «'+(isAll?'Всё включено':'Витрина')+'»';
+    $('kc-total').textContent=fmt(total);
+    $('kc-per').textContent='Это '+rub(total/n)+' за объект в месяц'+(el.annual.checked?' · '+rub(total*12)+' за год':'');
+    $('kc-l-base').textContent=rub(base);
+    $('kc-l-base-sub').textContent= isAll ? b.desc : (b.capHit? 'потолок вместо '+rub(b.lin) : fmt(n)+' × '+rub(CONFIG.vitrina.perObject));
+    row('kc-l-tv-row','kc-l-tv',tv,tvN?(tvN+' × '+rub(CONFIG.addons.tv.price)):'','kc-l-tv-sub');
+    row('kc-l-nfc-row','kc-l-nfc',nfc,nfcN?(nfcN+' × '+rub(CONFIG.addons.nfc.price)):'','kc-l-nfc-sub');
+    row('kc-l-comm-row','kc-l-comm',comm); row('kc-l-sup-row','kc-l-sup',sup);
+    $('kc-l-ann-row').hidden=!el.annual.checked; $('kc-l-ann').textContent='− '+rub(annDisc);
+    var save= isAll ? 0 : b.lin-base;
+    var ns=$('kc-n-save'); ns.hidden=!(save>0);
+    if(save>0) ns.textContent= isAll ? 'Ступенчатая шкала экономит вам '+rub(save)+' в месяц по сравнению с ценой '+rub(CONFIG.matrix[0].rate)+' за каждый объект.' : 'Потолок экономит вам '+rub(save)+' в месяц.';
+    var ni=$('kc-n-indiv'); ni.hidden=!(n>=500); if(n>=500) ni.textContent='Свыше 500 объектов — индивидуальные условия. Расчёт показывает верхнюю границу.';
+    var na=$('kc-n-annual'); na.hidden=!el.annual.checked; if(el.annual.checked) na.textContent='Одним платежом за год: '+rub(total*12)+', экономия '+rub(annDisc*12)+'.';
+  }
+  function row(r,v,amount,sub,subId){ $(r).hidden=!amount; $(v).textContent=rub(amount); if(subId) $(subId).textContent=sub||''; }
+
+  limitAddons(); recalc();
+})();
+</script>
+</body>
+</html>
